@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portal Público</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body {
+      font-family:'Segoe UI',sans-serif;
+      background-image: url('https://copilot.microsoft.com/th/id/BCO.b332eaf2-02e0-40c6-8f21-6fb0bc2ae504.png');
+      background-repeat: no-repeat;
+      background-position: center center;
+      background-attachment: fixed;
+      background-size: cover;
+      color: #fff;
+    }
+
+    header {
+      background-color: rgba(0,51,102,0.85);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    header h1 { font-size: 1.5rem; color: #fff; }
+    nav ul { list-style:none; display:flex; gap:1.5rem; flex-wrap:wrap; }
+    nav ul li a { color:#fff; text-decoration:none; font-weight:bold; }
+    nav ul li a:hover { text-decoration:underline; }
+
+    main { padding:2rem; background-color:rgba(0,0,0,0.5); border-radius:10px; margin:2rem; }
+
+    .tabs { display:flex; gap:1rem; margin-bottom:1rem; flex-wrap:wrap; }
+    .tab { padding:0.7rem 1.2rem; background:#ccc; border-radius:5px; cursor:pointer; color:#003366; font-weight:bold; }
+    .tab.active { background:#0055aa; color:#fff; }
+
+    section { background-color:rgba(255,255,255,0.9); color:#003366; padding:1rem; border-radius:10px; box-shadow:0 2px 5px rgba(0,0,0,0.1); }
+    .item { border-bottom:1px solid #ddd; padding:0.5rem 0; }
+    .item:last-child { border-bottom:none; }
+
+    .admin-area { background-color:rgba(255,255,255,0.9); color:#003366; padding:1rem; border-radius:8px; margin-bottom:2rem; }
+    input,textarea,select{width:100%;padding:0.7rem;margin-top:0.5rem;border:1px solid #ccc;border-radius:5px;}
+    button{margin-top:1rem;background:#0055aa;color:#fff;border:none;padding:0.8rem 1.5rem;border-radius:5px;cursor:pointer;}
+
+    .versiculo { background-color:rgba(0,51,102,0.85); color:white; text-align:center; padding:2rem; margin-top:2rem; border-radius:10px; }
+    .versiculo h2 { margin-bottom:1rem; }
+    .versiculo p { font-style:italic; font-size:1.1rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Portal Público de Instituições Religiosas</h1>
+    <nav>
+      <ul>
+        <li><a href="index.html">Início</a></li>
+        <li><a href="instituicoes.html">Instituições</a></li>
+        <li><a href="membros.html">Membros</a></li>
+        <li><a href="eventos.html">Eventos</a></li>
+        <li><a href="relatorios.html">Relatórios</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Login do administrador -->
+    <div class="admin-area" id="adminLogin">
+      <h2>Login Administrador</h2>
+      <input type="password" id="senha" placeholder="Digite a senha">
+      <button onclick="login()">Entrar</button>
+    </div>
+
+    <!-- Formulário do administrador -->
+    <div class="admin-area" id="adminForm" style="display:none;">
+      <h2>Nova Publicação</h2>
+      <select id="tipo">
+        <option value="Instituições">Instituições</option>
+        <option value="Membros">Membros</option>
+        <option value="Eventos">Eventos</option>
+        <option value="Relatórios">Relatórios</option>
+        <option value="Publicações">Publicações</option>
+      </select>
+      <input type="text" id="titulo" placeholder="Título" required>
+      <textarea id="conteudo" placeholder="Descrição ou conteúdo" rows="4"></textarea>
+      <button onclick="salvar()">Salvar</button>
+    </div>
+
+    <!-- Abas -->
+    <div class="tabs">
+      <div class="tab active" onclick="mostrar('Instituições')">Instituições</div>
+      <div class="tab" onclick="mostrar('Membros')">Membros</div>
+      <div class="tab" onclick="mostrar('Eventos')">Eventos</div>
+      <div class="tab" onclick="mostrar('Relatórios')">Relatórios</div>
+      <div class="tab" onclick="mostrar('Publicações')">Publicações</div>
+    </div>
+
+    <!-- Área pública -->
+    <section id="lista"></section>
+  </main>
+
+  <section class="versiculo">
+    <h2>Palavra de Deus</h2>
+    <p id="versiculo"></p>
+  </section>
+
+  <script>
+    let dados = JSON.parse(localStorage.getItem("portalDados")) || [
+      {tipo:"Instituições",titulo:"Igreja Católica",conteudo:"Presente em todas as províncias de Angola."},
+      {tipo:"Instituições",titulo:"Igreja Universal do Reino de Deus",conteudo:"Com templos em várias cidades."},
+      {tipo:"Eventos",titulo:"Peregrinação ao Santuário da Muxima",conteudo:"Realizada anualmente em Luanda, reúne milhares de fiéis."},
+      {tipo:"Eventos",titulo:"Festival Gospel de Luanda",conteudo:"Celebração musical com participação de várias igrejas."},
+      {tipo:"Relatórios",titulo:"Relatório Anual da Igreja Católica",conteudo:"Resumo das atividades pastorais e sociais de 2025."}
+    ];
+    localStorage.setItem("portalDados", JSON.stringify(dados));
+
+    let categoriaAtual = "Instituições";
+
+    function renderLista(){
+      const lista = document.getElementById("lista");
+      lista.innerHTML = `<h2>${categoriaAtual}</h2>`;
+      const filtrados = dados.filter(item => item.tipo === categoriaAtual);
+      if(filtrados.length === 0){
+        lista.innerHTML += "<p>Nenhum registro nesta categoria.</p>";
+      } else {
+        filtrados.forEach(item=>{
+          lista.innerHTML += `
+            <div class="item">
+              <h3>${item.titulo}</h3>
+              <p>${item.conteudo}</p>
+            </div>
+          `;
+        });
+      }
+    }
+
+    function mostrar(categoria){
+      categoriaAtual = categoria;
+      document.querySelectorAll(".tab").forEach(tab=>tab.classList.remove("active"));
+      document.querySelectorAll(".tab").forEach(tab=>{
+        if(tab.textContent===categoria) tab.classList.add("active");
+      });
+      renderLista();
+    }
+
+    function login(){
+      const senha = document.getElementById("senha").value;
+      if(senha === "0000"){
+        document.getElementById("adminLogin").style.display="none";
+        document.getElementById("adminForm").style.display="block";
+      } else {
+        alert("Senha incorreta!");
+      }
+    }
+
+    function salvar(){
+      const tipo = document.getElementById("tipo").value;
+      const titulo = document.getElementById("titulo").value;
+      const conteudo = document.getElementById("conteudo").value;
+      dados.push({tipo,titulo,conteudo});
+      localStorage.setItem("portalDados", JSON.stringify(dados));
+      renderLista();
+      document.getElementById("titulo").value="";
+      document.getElementById("conteudo").value="";
+    }
+
+    renderLista();
+
+      // Versículo dinâmico
+    const versiculos = [
+      '"O Senhor é o meu pastor; nada me faltará." – Salmos 23:1',
+      '"Tudo posso naquele que me fortalece." – Filipenses 4:13',
+      '"Porque Deus amou o mundo de tal maneira que deu o seu Filho unigênito." – João 3:16',
+      '"Confia no Senhor de todo o teu coração." – Provérbios 3:5',
+      '"Se Deus é por nós, quem será contra nós?" – Romanos 8:31'
+    ];
+    const escolhido = versiculos[Math.floor(Math.random() * versiculos.length)];
+    document.getElementById("versiculo").textContent = escolhido;
+  </script>
+</body>
+</html>
